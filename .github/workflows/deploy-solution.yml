@@ -1,0 +1,64 @@
+name: Deploy PipelineTest
+
+# Run by hand: adds a "Run workflow" button on the Actions tab
+on:
+  workflow_dispatch:
+
+env:
+  SOLUTION_NAME: PipelineTest
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Installs the Power Platform CLI on the runner
+      - name: Install Power Platform tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      # Checks the app can sign in before anything else runs
+      - name: Who am I (source)
+        uses: microsoft/powerplatform-actions/who-am-i@v1
+        with:
+          environment-url: ${{ vars.PP_SOURCE_URL }}
+          app-id: ${{ vars.PP_CLIENT_ID }}
+          tenant-id: ${{ vars.PP_TENANT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+
+      # Publishes all customisations in the source so the export is current
+      - name: Publish source
+        uses: microsoft/powerplatform-actions/publish-solution@v1
+        with:
+          environment-url: ${{ vars.PP_SOURCE_URL }}
+          app-id: ${{ vars.PP_CLIENT_ID }}
+          tenant-id: ${{ vars.PP_TENANT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+
+      # Exports the solution as unmanaged
+      - name: Export solution
+        uses: microsoft/powerplatform-actions/export-solution@v1
+        with:
+          environment-url: ${{ vars.PP_SOURCE_URL }}
+          app-id: ${{ vars.PP_CLIENT_ID }}
+          tenant-id: ${{ vars.PP_TENANT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          solution-name: ${{ env.SOLUTION_NAME }}
+          solution-output-file: out/${{ env.SOLUTION_NAME }}.zip
+          managed: false
+
+      # Keeps the exact zip that was deployed, for checking or rollback
+      - name: Save solution file
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SOLUTION_NAME }}
+          path: out/${{ env.SOLUTION_NAME }}.zip
+
+      # Imports into the target, then publishes there
+      - name: Import solution
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ vars.PP_TARGET_URL }}
+          app-id: ${{ vars.PP_CLIENT_ID }}
+          tenant-id: ${{ vars.PP_TENANT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          solution-file: out/${{ env.SOLUTION_NAME }}.zip
+          publish-changes: true
