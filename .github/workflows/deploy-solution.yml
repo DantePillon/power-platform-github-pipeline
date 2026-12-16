@@ -19,28 +19,28 @@ jobs:
       - name: Who am I (source)
         uses: microsoft/powerplatform-actions/who-am-i@v1
         with:
-          environment-url: ${{ vars.PP_SOURCE_URL }}
-          app-id: ${{ vars.PP_CLIENT_ID }}
-          tenant-id: ${{ vars.PP_TENANT_ID }}
-          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          environment-url: ${{ vars.POWER_PLATFORM_SOURCE_URL }}
+          app-id: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
 
       # Publishes all customisations in the source so the export is current
       - name: Publish source
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
-          environment-url: ${{ vars.PP_SOURCE_URL }}
-          app-id: ${{ vars.PP_CLIENT_ID }}
-          tenant-id: ${{ vars.PP_TENANT_ID }}
-          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          environment-url: ${{ vars.POWER_PLATFORM_SOURCE_URL }}
+          app-id: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
 
       # Exports the solution as unmanaged
       - name: Export solution
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
-          environment-url: ${{ vars.PP_SOURCE_URL }}
-          app-id: ${{ vars.PP_CLIENT_ID }}
-          tenant-id: ${{ vars.PP_TENANT_ID }}
-          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          environment-url: ${{ vars.POWER_PLATFORM_SOURCE_URL }}
+          app-id: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
           solution-name: ${{ env.SOLUTION_NAME }}
           solution-output-file: out/${{ env.SOLUTION_NAME }}.zip
           managed: false
@@ -56,9 +56,9 @@ jobs:
       - name: Import solution
         uses: microsoft/powerplatform-actions/import-solution@v1
         with:
-          environment-url: ${{ vars.PP_TARGET_URL }}
-          app-id: ${{ vars.PP_CLIENT_ID }}
-          tenant-id: ${{ vars.PP_TENANT_ID }}
-          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          environment-url: ${{ vars.POWER_PLATFORM_TARGET_URL }}
+          app-id: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
           solution-file: out/${{ env.SOLUTION_NAME }}.zip
           publish-changes: true
