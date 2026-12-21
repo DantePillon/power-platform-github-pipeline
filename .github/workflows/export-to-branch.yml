@@ -1,0 +1,79 @@
+name: Export to branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to commit to, e.g. feature/1-weight-column
+        required: true
+      solutions:
+        description: Solutions to export (spaces or commas)
+        required: true
+        default: PipelineTest PipelineTest2
+
+# Lets the workflow push commits to the repo
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      # Gets the repo, with full history so we can switch branches
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Uses the branch if it exists, otherwise creates it from main
+      - name: Switch to branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            git switch "$BRANCH"
+          else
+            git switch -c "$BRANCH"
+          fi
+
+      # Installs pac and puts it on the PATH for the steps below
+      - uses: microsoft/powerplatform-actions/actions-install@v1
+        with:
+          add-tools-to-path: true
+
+      # Signs in to Dev, publishes, then exports and unpacks each solution
+      - name: Export and unpack
+        env:
+          CLIENT_ID: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
+          TENANT_ID: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          URL: ${{ vars.POWER_PLATFORM_SOURCE_URL }}
+          SOLUTIONS: ${{ inputs.solutions }}
+        run: |
+          set -euo pipefail
+          pac auth create --applicationId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET" --tenant "$TENANT_ID" --environment "$URL"
+          pac solution publish
+          mkdir -p out
+          for n in ${SOLUTIONS//,/ }; do
+            echo "Exporting $n"
+            pac solution export --name "$n" --path "out/$n.zip" --overwrite
+            rm -rf "solutions/$n"
+            pac solution unpack --zipfile "out/$n.zip" --folder "solutions/$n" --packagetype Unmanaged
+          done
+
+      # Commits the unpacked source to the branch, if anything changed
+      - name: Commit and push
+        env:
+          BRANCH: ${{ inputs.branch }}
+          SOLUTIONS: ${{ inputs.solutions }}
+        run: |
+          set -euo pipefail
+          git add solutions
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Export ${SOLUTIONS} from Dev"
+          git push origin "$BRANCH"
