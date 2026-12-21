@@ -85,6 +85,10 @@
         <Required type="1" schemaName="contact" displayName="Contact" parentSchemaName="" solution="OmnichannelTelephony (1.10.0.326)" />
         <Dependent type="1" schemaName="contact" displayName="Contact" />
       </MissingDependency>
+      <MissingDependency>
+        <Required type="2" schemaName="dante_weightkg" displayName="Weight (kg)" parentSchemaName="contact" parentDisplayName="Contact" solution="Active" />
+        <Dependent type="26" schemaName="Contacts with wieght" displayName="Contacts with wieght" parentSchemaName="contact" parentDisplayName="Contact" id="{7539534d-f9fc-f111-a2cf-e4fade26d134}" />
+      </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>
