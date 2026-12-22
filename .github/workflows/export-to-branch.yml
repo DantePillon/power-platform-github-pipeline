@@ -14,6 +14,9 @@ on:
 # Lets the workflow push commits to the repo
 permissions:
   contents: write
+concurrency:
+  group: export-${{ inputs.branch }}
+  cancel-in-progress: false
 
 jobs:
   export:
