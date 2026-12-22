@@ -21,8 +21,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for d in solutions/*/; do
-            n=$(basename "$d")
+          # Only folders made by the export workflow have Other/Solution.xml; others are ignored
+          for f in solutions/*/Other/Solution.xml; do
+            n=$(basename "$(dirname "$(dirname "$f")")")
             if [[ " $SOLUTIONS " != *" $n "* ]]; then
               echo "::error::solutions/$n is not in SOLUTIONS in deploy.yml"
               exit 1
@@ -69,9 +70,9 @@ jobs:
             echo "Importing $n"
             if [ -f "out/settings/UAT/$n.json" ]; then
               echo "Using settings/UAT/$n.json"
-              pac solution import --path "out/$n.zip" --activate-plugins --settings-file "out/settings/UAT/$n.json"
+              pac solution import --path "out/$n.zip" --activate-plugins --force-overwrite --settings-file "out/settings/UAT/$n.json"
             else
-              pac solution import --path "out/$n.zip" --activate-plugins
+              pac solution import --path "out/$n.zip" --activate-plugins --force-overwrite
             fi
           done
           pac solution publish
