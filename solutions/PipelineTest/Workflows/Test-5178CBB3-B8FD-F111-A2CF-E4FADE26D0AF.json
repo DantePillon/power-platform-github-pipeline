@@ -58,7 +58,7 @@
             "operationMetadataId": "81df6d8d-4d84-40c9-8c22-6799a4b5c73d"
           },
           "type": "Compose",
-          "inputs": "@parameters('Test (dante_Test)')"
+          "inputs": "@concat('v2 ', parameters('Test (dante_Test)'))"
         }
       }
     },
