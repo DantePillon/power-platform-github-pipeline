@@ -6,7 +6,7 @@
       <LocalizedName description="Pipeline Test" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.1</Version>
+    <Version>1.0.0.2</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Dante</UniqueName>
@@ -79,6 +79,7 @@
     </Publisher>
     <RootComponents>
       <RootComponent type="1" schemaName="contact" behavior="2" />
+      <RootComponent type="29" id="{5178cbb3-b8fd-f111-a2cf-e4fade26d0af}" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>
@@ -242,6 +243,10 @@
           <package appName="msdynce_SalesInsights" version="9.0.26112.10006">msdynce_SalesInsightsAnchor (9.0.26112.10006)</package>
         </Required>
         <Dependent type="60" displayName="Professional" parentDisplayName="Contact" id="{a8ec7f4c-e9f8-f111-a2d0-e4fade26d095}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="dante_DataverseInstantiateEmailTemplate" solution="Active" id.connectionreferencelogicalname="dante_DataverseInstantiateEmailTemplate" />
+        <Dependent type="29" displayName="Test" id="{5178cbb3-b8fd-f111-a2cf-e4fade26d0af}" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
