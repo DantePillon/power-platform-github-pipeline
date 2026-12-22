@@ -59,6 +59,12 @@ jobs:
             pac solution export --name "$n" --path "out/$n.zip" --overwrite
             rm -rf "solutions/$n"
             pac solution unpack --zipfile "out/$n.zip" --folder "solutions/$n" --packagetype Unmanaged
+            # Add 1 to the last version number, in Dev and in the repo
+            current=$(grep -m1 -o '<Version>[^<]*' "solutions/$n/Other/Solution.xml" | sed 's/<Version>//')
+            next="${current%.*}.$(( ${current##*.} + 1 ))"
+            pac solution online-version --solution-name "$n" --solution-version "$next"
+            sed -i "s|<Version>$current</Version>|<Version>$next</Version>|" "solutions/$n/Other/Solution.xml"
+            echo "$n: $current -> $next"
           done
 
       # Commits the unpacked source to the branch, if anything changed
