@@ -1,0 +1,91 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+    paths:
+      - "solutions/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+env:
+  SOLUTIONS: "PipelineTest PipelineTest2"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check every solution folder is listed
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for d in solutions/*/; do
+            n=$(basename "$d")
+            if [[ " $SOLUTIONS " != *" $n "* ]]; then
+              echo "::error::solutions/$n is not in SOLUTIONS in deploy.yml"
+              exit 1
+            fi
+          done
+      - uses: microsoft/powerplatform-actions/actions-install@v1
+        with:
+          add-tools-to-path: true
+      - name: Pack
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for n in $SOLUTIONS; do
+            echo "Packing $n"
+            pac solution pack --zipfile "out/$n.zip" --folder "solutions/$n" --packagetype Unmanaged
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: solutions
+          path: out/
+  deploy-uat:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: UAT
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: solutions
+          path: out
+      - uses: microsoft/powerplatform-actions/actions-install@v1
+        with:
+          add-tools-to-path: true
+      - name: Import
+        env:
+          CLIENT_ID: ${{ vars.POWER_PLATFORM_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.POWER_PLATFORM_CLIENT_SECRET }}
+          TENANT_ID: ${{ vars.POWER_PLATFORM_TENANT_ID }}
+          URL: ${{ vars.POWER_PLATFORM_URL }}
+        run: |
+          set -euo pipefail
+          pac auth create --applicationId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET" --tenant "$TENANT_ID" --environment "$URL"
+          for n in $SOLUTIONS; do
+            echo "Importing $n"
+            pac solution import --path "out/$n.zip"
+          done
+          pac solution publish
+  tag:
+    needs: deploy-uat
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag the release
+        run: |
+          set -euo pipefail
+          first=${SOLUTIONS%% *}
+          version=$(grep -m1 -o '<Version>[^<]*' "solutions/$first/Other/Solution.xml" | sed 's/<Version>//')
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "Tag $tag exists, skipping"
+            exit 0
+          fi
+          git tag "$tag"
+          git push origin "$tag"
+          echo "Tagged $tag"
