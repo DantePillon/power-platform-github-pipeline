@@ -81,7 +81,7 @@
             <displayname description="Weight (kg)" languagecode="1033" />
           </displaynames>
           <Descriptions>
-            <Description description="" languagecode="1033" />
+            <Description description="Weight is a social construct" languagecode="1033" />
           </Descriptions>
         </attribute>
       </attributes>
