@@ -1,0 +1,24 @@
+{
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "dante_Test",
+      "Value": "",
+      "Name": {
+        "Default": "Test",
+        "ByLcid": {
+          "1033": "Test"
+        }
+      },
+      "TypeId": 100000000,
+      "IsRequired": false
+    }
+  ],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "dante_DataverseInstantiateEmailTemplate",
+      "ConnectionId": "",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+    }
+  ],
+  "CopilotAgents": []
+}
