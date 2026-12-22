@@ -2,7 +2,7 @@
   "EnvironmentVariables": [
     {
       "SchemaName": "dante_Test",
-      "Value": "",
+      "Value": "uat",
       "Name": {
         "Default": "Test",
         "ByLcid": {
@@ -16,7 +16,7 @@
   "ConnectionReferences": [
     {
       "LogicalName": "dante_DataverseInstantiateEmailTemplate",
-      "ConnectionId": "",
+      "ConnectionId": "a74125f9aa3242ef87170439e075d61d",
       "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
     }
   ],
