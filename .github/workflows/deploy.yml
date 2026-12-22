@@ -39,6 +39,7 @@ jobs:
             echo "Packing $n"
             pac solution pack --zipfile "out/$n.zip" --folder "solutions/$n" --packagetype Unmanaged
           done
+          if [ -d settings ]; then cp -r settings out/; fi
       - uses: actions/upload-artifact@v7
         with:
           name: solutions
@@ -66,7 +67,12 @@ jobs:
           pac auth create --applicationId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET" --tenant "$TENANT_ID" --environment "$URL"
           for n in $SOLUTIONS; do
             echo "Importing $n"
-            pac solution import --path "out/$n.zip"
+            if [ -f "out/settings/UAT/$n.json" ]; then
+              echo "Using settings/UAT/$n.json"
+              pac solution import --path "out/$n.zip" --activate-plugins --settings-file "out/settings/UAT/$n.json"
+            else
+              pac solution import --path "out/$n.zip" --activate-plugins
+            fi
           done
           pac solution publish
   tag:

@@ -6,7 +6,7 @@
       <LocalizedName description="Pipeline Test" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.1</Version>
+    <Version>1.0.0.3</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Dante</UniqueName>
@@ -79,6 +79,7 @@
     </Publisher>
     <RootComponents>
       <RootComponent type="1" schemaName="contact" behavior="2" />
+      <RootComponent type="29" id="{5178cbb3-b8fd-f111-a2cf-e4fade26d0af}" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>
